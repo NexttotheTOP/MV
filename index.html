@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>m.vastgoed — Mock</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/geist-font/1.0.0/fonts/geist-sans/style.min.css" />
+    <style>
+      :root {
+        --brand-red: #e01926;
+        --brand-blue: #1f3aad;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --bg: #ffffff;
+        --bg-soft: #fff3ef;
+        --chip: #f3f4f6;
+        --shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
+        --radius: 14px;
+        --radius-sm: 10px;
+        --maxw: 1180px;
+        /* brand logo path used in chat header (update if needed) */
+        --mv-logo-url: url('assets/mv-logo.png');
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.5;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; }
+
+      .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+
+      /* Top util nav */
+      .utilbar { display: flex; justify-content: flex-end; gap: 24px; padding: 10px 0; font-size: 14px; color: var(--muted); }
+      .utilbar a { color: var(--muted); }
+
+      /* Main header */
+      header { border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 20; }
+      .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: 0.2px; }
+      .brand .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-red); display: inline-block; margin-right: 6px; }
+      .brand .mv { color: var(--brand-blue); }
+      .brand .vastgoed { color: #111827; }
+
+      .menu { display: flex; gap: 22px; align-items: center; }
+      .menu a { color: #111827; font-weight: 500; }
+      .menu a.active { color: var(--brand-red); position: relative; }
+      .menu a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 2px; background: var(--brand-red); border-radius: 99px; }
+
+      .cta { padding: 10px 16px; border: 1.5px solid var(--brand-red); color: var(--brand-red); border-radius: 999px; background: #fff; font-weight: 600; }
+      .cta:hover { background: #fff6f7; }
+
+      /* HERO search */
+      .hero { background: var(--bg); padding: 32px 0 18px; }
+      .tabs { display: inline-flex; gap: 8px; padding: 6px; background: #f5f5f7; border-radius: 999px; box-shadow: inset 0 0 0 1px #ededf1; }
+      .tab { border: 0; background: transparent; padding: 10px 18px; border-radius: 999px; font-weight: 600; color: #374151; cursor: pointer; }
+      .tab.active { background: #fff; color: var(--brand-red); box-shadow: var(--shadow); }
+
+      .filters { margin-top: 18px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 12px; }
+      .field { position: relative; }
+      .field input, .field select { width: 100%; padding: 14px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; background: #fff; }
+      .field select { appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="%236b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>'); background-repeat: no-repeat; background-position: right 12px center; }
+
+      .partner-row { display: flex; gap: 28px; align-items: center; color: #737b87; font-weight: 800; letter-spacing: 0.2px; opacity: 0.85; margin: 18px 0; flex-wrap: wrap; }
+      .partner-row .m { color: var(--brand-blue); }
+
+      .results-cta { display: inline-flex; align-items: center; justify-content: center; padding: 14px 24px; background: #fff; color: var(--brand-red); border: 2px solid var(--brand-red); border-radius: 999px; font-weight: 700; box-shadow: var(--shadow); }
+
+      /* Results toolbar */
+      .toolbar { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 0; margin-top: 26px; }
+      .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      .left-tools, .right-tools { display: flex; align-items: center; gap: 18px; }
+      .chip { background: var(--chip); color: #374151; padding: 8px 12px; border-radius: 999px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+      .icon { width: 18px; height: 18px; display: inline-block; }
+      .icons-toggle { display: inline-flex; gap: 8px; }
+      .icon-btn { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; display: grid; place-items: center; background: #fff; }
+
+      /* Cards */
+      .list { display: grid; gap: 24px; padding: 26px 0 60px; }
+      .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+      .card-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0; }
+      .gallery { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 220px; gap: 2px; background: #f3f4f6; }
+      .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .content { padding: 18px 20px 20px; background: #fff; }
+      .title { margin: 0 0 6px; font-size: 22px; }
+      .excerpt { color: var(--muted); font-size: 14px; margin: 8px 0 14px; }
+      .facts { display: flex; gap: 16px; color: #4b5563; font-weight: 600; font-size: 14px; }
+      .price-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+      .price { font-weight: 800; color: var(--brand-blue); font-size: 20px; }
+      .arrow-btn { width: 42px; height: 42px; border: 1px solid var(--border); border-radius: 50%; display: grid; place-items: center; background: #fff; }
+
+      /* Floating helpers */
+      .help-floating { position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 30; }
+      .help-pill { writing-mode: vertical-rl; transform: rotate(180deg); background: var(--brand-red); color: #fff; padding: 12px 10px; border-radius: 12px; font-weight: 700; box-shadow: var(--shadow); cursor: pointer; }
+
+      .chatbot {
+        position: fixed; right: 20px; bottom: 20px; z-index: 40;
+        background: #fff; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
+        width: 360px; max-width: 92vw; display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      }
+      .chatbot .badge { width: 36px; height: 36px; border-radius: 12px; background: var(--brand-blue); color: #fff; display: grid; place-items: center; font-weight: 800; }
+      .chatbot .text { font-weight: 700; }
+      .chatbot .cta-mini { margin-left: auto; color: var(--brand-blue); font-weight: 700; }
+
+      /* Footer */
+      footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 14px; }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .filters { grid-template-columns: 1fr 1fr; }
+        .card-grid { grid-template-columns: 1fr; }
+        .gallery { grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; }
+      }
+      @media (max-width: 720px) {
+        .menu { display: none; }
+        .filters { grid-template-columns: 1fr; }
+        .partner-row { gap: 18px; }
+        .utilbar { display: none; }
+      }
+    </style>
+    <style>
+      /* Demo section inspired by provided layout */
+      .widget-demo { padding: 6px 0 28px; background: #f5f7fb; }
+      .demo-card {
+        max-width: 820px; margin: 28px auto 0; background: #fff; padding: 40px; border-radius: 12px;
+        box-shadow: 0 4px 24px rgba(16, 24, 40, 0.08); display: flex; flex-direction: column; align-items: center;
+      }
+      .demo-logo { width: 150px; height: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+      .demo-logo img { width: 100%; height: 100%; object-fit: contain; }
+      .demo-title { font-family: 'Geist Sans', Inter, system-ui, sans-serif; font-size: 2.2rem; margin: 8px 0 0; text-align: center; color: #1a1a1a; }
+      .instruction-box { background: #f8f9fc; border-radius: 10px; padding: 20px 22px; margin-top: 18px; width: 100%; }
+      .instruction-box p { margin: 0; color: #4a5568; text-align: center; }
+      .instruction-box .highlight { color: var(--brand-red); font-weight: 700; }
+      @media (max-width: 720px) {
+        .demo-card { padding: 24px; }
+        .demo-title { font-size: 1.6rem; }
+      }
+    </style>
+    <style>
+      /* Typing indicator (3-dot bubble) shown while the bot is responding */
+      .typing-indicator {
+        display: none;
+        align-self: flex-start;
+        background: #f3f4f6;
+        color: #374151;
+        padding: 10px 12px;
+        border-radius: 12px;
+        margin: 8px 0;
+        max-width: 72%;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      }
+      .typing-indicator .dots { display: inline-flex; gap: 6px; align-items: center; }
+      .typing-indicator .dot {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: #9ca3af; opacity: 0.35;
+        animation: mv-typing-blink 1.2s infinite ease-in-out;
+      }
+      .typing-indicator .dot:nth-child(2) { animation-delay: 0.15s; }
+      .typing-indicator .dot:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes mv-typing-blink {
+        0% { opacity: 0.25; transform: translateY(0); }
+        30% { opacity: 1; transform: translateY(-1px); }
+        100% { opacity: 0.25; transform: translateY(0); }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container utilbar">
+        <a href="#">Ons team</a>
+        <a href="#">Vacatures</a>
+        <a href="#">Partners</a>
+        <a href="#">Blog</a>
+        <a href="#">Klantenzone</a>
+      </div>
+      <div class="container nav">
+        <a class="brand" href="#" aria-label="m.vastgoed home">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="mv">m</span><span>.</span><span class="vastgoed">vastgoed</span>
+        </a>
+        <nav class="menu" aria-label="Primair">
+          <a href="#">Verkopen</a>
+          <a class="active" href="#">Ons aanbod</a>
+          <a href="#">m services</a>
+          <a href="#">Spanje</a>
+          <a href="#">Contact</a>
+        </nav>
+        <a id="gratis-schatting" class="cta" href="#">Gratis schatting</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <div class="tabs" role="tablist" aria-label="Zoeken">
+            <button class="tab active" role="tab" aria-selected="true" data-tab="kopen">Kopen</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="huren">Huren</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="nieuwbouw">Nieuwbouw</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="buitenland">Buitenland</button>
+          </div>
+
+          <div class="filters" style="margin-top: 16px;">
+            <label class="field">
+              <input id="f-loc" type="text" placeholder="Waar wil je graag" />
+            </label>
+            <label class="field">
+              <select id="f-type" aria-label="Type woning">
+                <option value="">Type woning</option>
+                <option>Huis</option>
+                <option>Appartement</option>
+                <option>Grond</option>
+              </select>
+            </label>
+            <label class="field">
+              <select id="f-min" aria-label="Min. prijs">
+                <option value="">Min. prijs</option>
+                <option>€ 100.000</option>
+                <option>€ 200.000</option>
+                <option>€ 300.000</option>
+              </select>
+            </label>
+            <label class="field">
+              <select id="f-max" aria-label="Max. prijs">
+                <option value="">Max. prijs</option>
+                <option>€ 250.000</option>
+                <option>€ 350.000</option>
+                <option>€ 450.000</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="partner-row">
+            <span><span class="m">m</span>.renovatie</span>
+            <span><span class="m">m</span>.preview</span>
+            <span><span class="m">m</span>.casa</span>
+            <span><span class="m">m</span>.gold</span>
+          </div>
+
+          <button id="results-btn" class="results-cta" type="button">125 resultaten gevonden</button>
+        </div>
+      </section>
+
+      <!-- Demo section to guide users to open the chat -->
+      <section class="widget-demo">
+        <div class="container">
+          <div class="demo-card">
+            <div class="demo-logo">
+              <img src="assets/mv-logo.png" alt="m.vastgoed logo" />
+            </div>
+            <h2 class="demo-title">Test de chat widget</h2>
+            <div class="instruction-box">
+              <p>👋 Klik op de <span class="highlight">chatknop rechtsonder</span> om je vraag te stellen of een gratis schatting te starten.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <div class="container toolbar-row">
+          <div class="left-tools">
+            <span class="chip">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              Toon op kaart
+            </span>
+            <span class="chip">Meest recente
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+          <div class="right-tools">
+            <div class="icons-toggle" aria-label="Weergave">
+              <button class="icon-btn" aria-label="Rasterweergave">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              </button>
+              <button class="icon-btn" aria-label="Lijstweergave">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container list" id="results">
+        <!-- Card 1 -->
+        <article class="card" data-id="wervik-1">
+          <div class="card-grid">
+            <div class="gallery">
+              <img src="https://images.unsplash.com/photo-1505692794403-34d4989a3a3a?q=80&w=1200&auto=format&fit=crop" alt="Voorgevel woning Wervik" />
+              <img src="https://images.unsplash.com/photo-1505691723518-36a5ac3b2d95?q=80&w=1200&auto=format&fit=crop" alt="Straatbeeld Wervik" />
+              <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?q=80&w=1200&auto=format&fit=crop" alt="Keuken" />
+              <img src="https://images.unsplash.com/photo-1560185008-b033106af2f6?q=80&w=1200&auto=format&fit=crop" alt="Woonruimte" />
+            </div>
+            <div class="content">
+              <h3 class="title">Wervik</h3>
+              <p class="excerpt">Verzorgde op te frissen woning met zuidgerichte tuin en extra werkplek. Ideaal gelegen in een rustige buurt dicht bij winkels en scholen.</p>
+              <div class="facts">
+                <span>283 m²</span>
+                <span>4 slpks</span>
+              </div>
+              <div class="price-row">
+                <div class="price">€ 190 000</div>
+                <button class="arrow-btn" aria-label="Bekijk detail">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="card" data-id="heule-2">
+          <div class="card-grid">
+            <div class="gallery">
+              <img src="https://images.unsplash.com/photo-1505692794403-34d4989a3a3a?q=80&w=1200&auto=format&fit=crop" alt="Voorgevel woning Heule" />
+              <img src="https://images.unsplash.com/photo-1549187774-b4e9b0445b06?q=80&w=1200&auto=format&fit=crop" alt="Keuken Heule" />
+              <img src="https://images.unsplash.com/photo-1493666438817-866a91353ca9?q=80&w=1200&auto=format&fit=crop" alt="Badkamer" />
+              <img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?q=80&w=1200&auto=format&fit=crop" alt="Woonkamer" />
+            </div>
+            <div class="content">
+              <h3 class="title">Heule</h3>
+              <p class="excerpt">Ruime, centraal gelegen woning met zuidgerichte tuin en extra werkplek. Charmante woning met veel potentieel.</p>
+              <div class="facts">
+                <span>283 m²</span>
+                <span>4 slpks</span>
+              </div>
+              <div class="price-row">
+                <div class="price">€ 229 000</div>
+                <button class="arrow-btn" aria-label="Bekijk detail">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="card" data-id="kortrijk-3">
+          <div class="card-grid">
+            <div class="gallery">
+              <img src="https://images.unsplash.com/photo-1600607687920-4ce8a1f0d1a9?q=80&w=1200&auto=format&fit=crop" alt="Kantoor Kortrijk" />
+              <img src="https://images.unsplash.com/photo-1582582621950-34e2ac1699e5?q=80&w=1200&auto=format&fit=crop" alt="Kantoorruimte" />
+              <img src="https://images.unsplash.com/photo-1505691723518-36a5ac3b2d95?q=80&w=1200&auto=format&fit=crop" alt="Vergaderruimte" />
+              <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1200&auto=format&fit=crop" alt="Inkomhal" />
+            </div>
+            <div class="content">
+              <h3 class="title">Kortrijk</h3>
+              <p class="excerpt">Uniek, functioneel en onmiddellijk instapklaar kantoor op toplocatie in President Kennedypark te Kortrijk.</p>
+              <div class="facts">
+                <span>150 m²</span>
+                <span>6 kantoren</span>
+              </div>
+              <div class="price-row">
+                <div class="price">€ 205 000</div>
+                <button class="arrow-btn" aria-label="Bekijk detail">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="help-floating">
+      <button id="help-btn" class="help-pill">Help me zoeken</button>
+    </div>
+
+    <!-- Chat widget mounts itself; no explicit target container required -->
+
+    <footer>
+      <div class="container">© <span id="year"></span> m.vastgoed — mock site voor demo.</div>
+    </footer>
+
+    <script>
+      // Basic interactions & logging for the mock site.
+      (function () {
+        const log = (...args) => console.log('[m.vastgoed/mock]', ...args);
+
+        // Tabs
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach((t) => {
+          t.addEventListener('click', () => {
+            tabs.forEach((x) => x.classList.remove('active'));
+            t.classList.add('active');
+            log('Tab changed', { tab: t.dataset.tab });
+          });
+        });
+
+        // Filters -> update result counter pseudo-randomly
+        const resultsBtn = document.getElementById('results-btn');
+        const fields = ['f-loc', 'f-type', 'f-min', 'f-max']
+          .map((id) => document.getElementById(id));
+        function recalc() {
+          const score = fields.reduce((acc, el) => acc + (el && el.value ? 1 : 0), 0);
+          const base = 125;
+          const delta = Math.floor(Math.random() * 4) + score * 3; // playful bump
+          resultsBtn.textContent = base - delta + ' resultaten gevonden';
+          log('Filters updated', {
+            locatie: fields[0].value,
+            type: fields[1].value,
+            min: fields[2].value,
+            max: fields[3].value
+          });
+        }
+        fields.forEach((el) => el && el.addEventListener('input', recalc));
+        resultsBtn.addEventListener('click', () => log('Resultaten CTA clicked'));
+
+        // Cards click
+        document.getElementById('results').addEventListener('click', (e) => {
+          const article = e.target.closest('article.card');
+          if (article) {
+            log('Card open', { id: article.dataset.id });
+          }
+        });
+
+        // Help me zoeken
+        document.getElementById('help-btn').addEventListener('click', () => {
+          alert('Mock: we helpen je graag zoeken!');
+          log('Help me zoeken opened');
+        });
+
+        // Gratis schatting
+        document.getElementById('gratis-schatting').addEventListener('click', (e) => {
+          e.preventDefault();
+          alert('Mock: start gratis schatting.');
+          log('Gratis schatting clicked');
+        });
+
+        // Footer year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Expose chatbot mount to window for easy integration.
+        // Consumers can re-render into this node or replace it entirely.
+        window.MV_CHATBOT_MOUNT = document.getElementById('chatbot-root');
+        log('Chatbot mount ready', { exists: !!window.MV_CHATBOT_MOUNT });
+      })();
+    </script>
+    <!-- Chat Widget Configuration (WayneSimpson n8n-chatbot-template) -->
+    <script>
+      // Configure and brand the widget; keep our logo and brand colors.
+      (function () {
+        try {
+          console.log('[m.vastgoed/chat]', 'Configuring chat widget');
+          window.ChatWidgetConfig = {
+            webhook: {
+              url: 'https://n8n.flowkify.com/webhook/54f47a54-be90-40f2-9887-e5cf364d305d/chat',
+              route: 'general'
+            },
+            branding: {
+              logo: 'assets/mv-logo.png',
+              name: 'm.vastgoed',
+              welcomeText: 'Hi 👋, hoe kunnen we helpen?',
+              responseTimeText: 'We antwoorden doorgaans meteen'
+            },
+            style: {
+              primaryColor: '#e01926', // brand red
+              secondaryColor: '#1f3aad', // brand blue
+              position: 'right',
+              backgroundColor: '#ffffff',
+              fontColor: '#1f2937'
+            }
+          };
+        } catch (err) {
+          console.error('[m.vastgoed/chat]', 'Failed to configure widget', err);
+        }
+      })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/gh/WayneSimpson/n8n-chatbot-template@ba944c3/chat-widget.js"></script>
+    <script>
+      // Minimal, robust typing indicator helper bound to the widget DOM.
+      (function () {
+        const log = (...args) => console.log('[m.vastgoed/chat]', ...args);
+
+        function getMessagesEl() {
+          return document.querySelector('.n8n-chat-widget .chat-messages');
+        }
+
+        function ensureIndicator() {
+          const messages = getMessagesEl();
+          if (!messages) return null;
+          let node = messages.querySelector('.typing-indicator');
+          if (!node) {
+            node = document.createElement('div');
+            node.className = 'typing-indicator';
+            node.setAttribute('aria-live', 'polite');
+            node.innerHTML = '<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';
+            messages.appendChild(node);
+          }
+          return node;
+        }
+
+        function scrollToBottomSafe() {
+          try {
+            const messages = getMessagesEl();
+            if (messages) messages.scrollTop = messages.scrollHeight;
+          } catch (_) {}
+        }
+
+        window.MVChatTyping = {
+          show() {
+            try {
+              const node = ensureIndicator();
+              if (!node) return;
+              node.style.display = 'inline-block';
+              // Always pin to the bottom so it shows below the last message
+              const messages = getMessagesEl();
+              if (messages) messages.appendChild(node);
+              // Re-pin on the next tick in case the widget appends the user's
+              // message after fetch starts.
+              setTimeout(() => {
+                try {
+                  const m = getMessagesEl();
+                  if (m) m.appendChild(node);
+                  scrollToBottomSafe();
+                } catch (_) {}
+              }, 0);
+              scrollToBottomSafe();
+              log('typing: show');
+            } catch (err) {
+              console.warn('[m.vastgoed/chat]', 'typing.show failed', err);
+            }
+          },
+          hide() {
+            try {
+              const messages = getMessagesEl();
+              if (!messages) return;
+              const node = messages.querySelector('.typing-indicator');
+              if (node) node.style.display = 'none';
+              log('typing: hide');
+            } catch (err) {
+              console.warn('[m.vastgoed/chat]', 'typing.hide failed', err);
+            }
+          }
+        };
+      })();
+    </script>
+    <script>
+        // Monkey patch the default send function of the widget
+        (function () {
+            const oldFetch = window.fetch;
+            window.fetch = function(url, opts) {
+            try {
+                if (url && typeof url === "string" && url.includes("/chat")) {
+                let body = JSON.parse(opts.body);
+
+                // Attach page URL (and optionally referrer, title, etc.)
+                body.pageUrl = window.location.href;
+                body.pageTitle = document.title;
+                body.referrer = document.referrer;
+
+                opts.body = JSON.stringify(body);
+                // Show typing indicator as soon as we dispatch a chat request
+                if (window.MVChatTyping && typeof window.MVChatTyping.show === 'function') {
+                  window.MVChatTyping.show();
+                }
+                }
+            } catch (err) {
+                console.warn("Failed to inject pageUrl", err);
+            }
+            const p = oldFetch.apply(this, arguments);
+            try {
+              if (url && typeof url === 'string' && url.includes('/chat')) {
+                // Hide typing when the network completes (bot DOM observer will also hide sooner)
+                p.finally(() => {
+                  if (window.MVChatTyping && typeof window.MVChatTyping.hide === 'function') {
+                    window.MVChatTyping.hide();
+                  }
+                });
+              }
+            } catch (_) {}
+            return p;
+            };
+        })();
+    </script>
+    <script>
+      // Inject initial messages on first open, then auto-start conversation for session creation.
+      (function () {
+        const initialMessages = [
+          'Hey hoi! 👋',
+          'Op basis van lokale vastgoeddata schat ik je woning in enkele minuten.',
+          'Benieuwd naar de waarde van je woning?'
+        ];
+        let wired = false;
+
+        function tryWire() {
+          const root = document.querySelector('.n8n-chat-widget');
+          if (!root) return false;
+          const toggle = root.querySelector('.chat-toggle');
+          const container = root.querySelector('.chat-container');
+          const messages = root.querySelector('.chat-messages');
+          const newChatBtn = root.querySelector('.new-chat-btn');
+          if (!toggle || !container || !messages || !newChatBtn) return false;
+
+          // Guard: remove any empty messages the widget might inject (e.g. blank webhook output)
+          const observer = new MutationObserver((mutations) => {
+            for (const m of mutations) {
+              m.addedNodes.forEach((node) => {
+                if (node && node.nodeType === 1 && node.classList && node.classList.contains('chat-message')) {
+                  const txt = (node.textContent || '').trim();
+                  if (!txt) {
+                    node.remove();
+                  }
+                  // Hide typing indicator as soon as a real bot message lands
+                  try {
+                    if (node.classList.contains('bot') && txt) {
+                      if (window.MVChatTyping && typeof window.MVChatTyping.hide === 'function') {
+                        window.MVChatTyping.hide();
+                      }
+                    }
+                  } catch (_) {}
+                  // Keep the typing indicator pinned to the bottom when visible
+                  try {
+                    const ti = messages.querySelector('.typing-indicator');
+                    if (ti && ti.style.display !== 'none') {
+                      messages.appendChild(ti);
+                    }
+                  } catch (_) {}
+                }
+              });
+            }
+          });
+          observer.observe(messages, { childList: true });
+
+          toggle.addEventListener('click', function onFirstOpen() {
+            if (wired) return;
+            try {
+              // Append initial messages as bot messages
+              initialMessages.forEach((text) => {
+                const m = document.createElement('div');
+                m.className = 'chat-message bot';
+                m.textContent = text;
+                messages.appendChild(m);
+              });
+              // Do not auto-start; user should click "new conversation" themselves
+              console.log('[m.vastgoed/chat]', 'Initial messages injected (no auto-start)');
+            } catch (e) {
+              console.error('[m.vastgoed/chat]', 'Failed injecting initial messages', e);
+            }
+            wired = true;
+          }, { once: true });
+          return true;
+        }
+
+        // Poll briefly until widget mounts
+        const start = Date.now();
+        const timer = setInterval(() => {
+          if (tryWire() || Date.now() - start > 5000) clearInterval(timer);
+        }, 100);
+      })();
+    </script>
+  </body>
+  </html>
+
+
